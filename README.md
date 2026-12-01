@@ -1,6 +1,6 @@
-ProgettoIngegneriaDelSoftwareGruppo18: Prenotazione di aule universitarie.
-Autori del progetto:
-●Luca Paciello
-●Anna Chiara Maiorino
-●Leonardo Nappo
-●Alessandra Manzi
+ProgettoIngegneriaDelSoftwareGruppo18: Prenotazione di aule universitarie. <br>
+Autori del progetto: <br>
+●Luca Paciello <br>
+●Anna Chiara Maiorino <br>
+●Leonardo Nappo <br>
+●Alessandra Manzi <br>
