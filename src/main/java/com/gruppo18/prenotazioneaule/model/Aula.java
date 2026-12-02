@@ -7,7 +7,7 @@ package com.gruppo18.prenotazioneaule.model;
 
 /**
  *
- * @author giova
+ * @author AnnaChiara
  */
 public class Aula {
     
