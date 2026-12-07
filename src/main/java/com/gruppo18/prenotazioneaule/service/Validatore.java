@@ -1,0 +1,59 @@
+package com.gruppo18.prenotazioneaule.service;
+
+import com.gruppo18.prenotazioneaule.exceptions.ValidationException;
+import java.time.LocalTime;
+
+/**
+ * @brief Controlli di validazione dei dati condivisi dai service (VC07).
+ *
+ * @details Raccoglie in un solo punto i controlli ripetuti in più casi d'uso, evitando
+ * duplicazioni. Tutti i metodi lanciano ValidationException con un messaggio che indica
+ * il campo da correggere.
+ */
+public final class Validatore {
+
+    /** Classe di utilità: non istanziabile. */
+    private Validatore() {
+    }
+
+    /**
+     * @brief Controlla che un testo obbligatorio non sia vuoto né composto da soli spazi.
+     * @param valore    testo da controllare
+     * @param nomeCampo nome del campo, usato nel messaggio d'errore
+     * @return il testo senza spazi iniziali e finali
+     * @throws ValidationException se il testo è null, vuoto o composto da soli spazi
+     */
+    public static String richiediTesto(String valore, String nomeCampo) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    /**
+     * @brief Controlla che un numero sia maggiore di zero (per esempio la capienza).
+     * @param valore    numero da controllare
+     * @param nomeCampo nome del campo, usato nel messaggio d'errore
+     * @throws ValidationException se @p valore è minore o uguale a zero
+     */
+    public static void richiediPositivo(int valore, String nomeCampo) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    /**
+     * @brief Controlla che un oggetto obbligatorio sia stato selezionato o inserito.
+     * @param valore    oggetto da controllare (aula, docente, data, tipo di attività...)
+     * @param nomeCampo nome del campo, usato nel messaggio d'errore
+     * @throws ValidationException se @p valore è null
+     */
+    public static void richiediPresente(Object valore, String nomeCampo) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    /**
+     * @brief Controlla che l'ora di inizio preceda strettamente l'ora di fine.
+     * @param inizio ora di inizio
+     * @param fine   ora di fine
+     * @throws ValidationException se un'ora è null oppure @p inizio non precede @p fine
+     */
+    public static void richiediIntervallo(LocalTime inizio, LocalTime fine) {
+        throw new UnsupportedOperationException("TODO");
+    }
+}
