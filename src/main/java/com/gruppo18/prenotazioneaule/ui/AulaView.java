@@ -49,3 +49,49 @@ public class AulaView extends VBox {
     public final Button btnMostraTutte = new Button("Mostra tutte");
     /** Elenco delle aule. */
     public final TableView<Aula> tabella = new TableView<>();
+    /** @brief Costruisce la vista disponendo i componenti. */
+    public AulaView() {
+        super(14);
+        setPadding(new Insets(18));
+        getStyleClass().add("vista");
+
+        txtCodice.setPromptText("es. A101");
+        txtNome.setPromptText("es. Aula Magna");
+        txtEdificio.setPromptText("es. Edificio F");
+        txtPiano.setPromptText("es. 1");
+        txtCapienza.setPromptText("es. 120");
+        GridPane modulo = UiUtil.creaModulo();
+        UiUtil.aggiungiCampo(modulo, "Codice", txtCodice, 0, 0);
+        UiUtil.aggiungiCampo(modulo, "Nome", txtNome, 1, 0);
+        UiUtil.aggiungiCampo(modulo, "Edificio", txtEdificio, 0, 1);
+        UiUtil.aggiungiCampo(modulo, "Piano", txtPiano, 1, 1);
+        UiUtil.aggiungiCampo(modulo, "Capienza", txtCapienza, 0, 2);
+
+        btnRegistra.getStyleClass().add("principale");
+        btnElimina.getStyleClass().add("pericolo");
+        HBox comandi = new HBox(10, btnRegistra, btnModifica, btnSvuota, btnElimina);
+
+        txtCercaNome.setPromptText("Nome");
+        txtCercaCodice.setPromptText("Codice");
+        txtCercaCapienza.setPromptText("Capienza minima");
+        HBox.setHgrow(txtCercaNome, Priority.ALWAYS);
+        HBox.setHgrow(txtCercaCodice, Priority.ALWAYS);
+        HBox.setHgrow(txtCercaCapienza, Priority.ALWAYS);
+        HBox ricerca = new HBox(10, txtCercaNome, txtCercaCodice, txtCercaCapienza, btnCerca, btnMostraTutte);
+
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Codice", a -> a.getCodice()));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Nome", a -> a.getNome()));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Edificio", a -> a.getEdificio()));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Piano", a -> String.valueOf(a.getPiano())));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Capienza", a -> String.valueOf(a.getCapienza())));
+        tabella.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabella.setPlaceholder(new Label("Nessuna aula da mostrare"));
+        VBox.setVgrow(tabella, Priority.ALWAYS);
+        VBox elenco = UiUtil.creaSezione("Elenco delle aule", tabella);
+        VBox.setVgrow(elenco, Priority.ALWAYS);
+
+        getChildren().addAll(UiUtil.creaSezione("Dati dell'aula", modulo, comandi),
+                UiUtil.creaSezione("Ricerca", ricerca),
+                elenco);
+    }
+}
