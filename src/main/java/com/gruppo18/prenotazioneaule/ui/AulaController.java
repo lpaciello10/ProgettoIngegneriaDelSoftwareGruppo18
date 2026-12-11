@@ -49,26 +49,28 @@ public class AulaController {
 
         aggiorna();
     }
-
-    /**
+     /**
      * @brief Rilegge l'elenco completo delle aule dal service e lo mostra.
      * @details Chiamato dopo ogni modifica e quando l'Amministratore chiede di vedere tutte le aule.
      */
-    public Node getView() {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Rilegge l'elenco delle aule dal service e aggiorna ciò che viene mostrato.
-     * @details Chiamato dopo ogni modifica e quando l'Amministratore torna in quest'area.
-     */
     public void aggiorna() {
-        throw new UnsupportedOperationException("TODO");
+        mostra(aulaService.getAule());
     }
-
-    /** @brief Gestisce la richiesta di registrare una nuova aula (UC1). */
+    /**
+     * @brief Gestisce la richiesta di registrare una nuova aula (UC1).
+     * @details Legge i campi, chiama AulaService e, se va a buon fine, svuota i campi e aggiorna l'elenco.
+     */
     private void onRegistra() {
-        throw new UnsupportedOperationException("TODO");
+        try {
+            int piano = UiUtil.leggiIntero(view.txtPiano.getText(), "Piano");
+            int capienza = UiUtil.leggiIntero(view.txtCapienza.getText(), "Capienza");
+            aulaService.registraAula(view.txtCodice.getText(), view.txtNome.getText(),
+                    view.txtEdificio.getText(), piano, capienza);
+            svuotaCampi();
+            aggiorna();
+        } catch (ValidationException | ConflictException | PersistenceException ex) {
+            gestisciErrore(ex);
+        }
     }
 
     /** @brief Gestisce la richiesta di modificare l'aula selezionata (UC2). */
