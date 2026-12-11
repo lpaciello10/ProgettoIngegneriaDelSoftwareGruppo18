@@ -72,16 +72,41 @@ public class AulaController {
             gestisciErrore(ex);
         }
     }
-
-    /** @brief Gestisce la richiesta di modificare l'aula selezionata (UC2). */
+    /**
+     * @brief Gestisce la richiesta di modificare l'aula selezionata con i dati dei campi (UC2).
+     */
     private void onModifica() {
-        throw new UnsupportedOperationException("TODO");
+        Aula aula = view.tabella.getSelectionModel().getSelectedItem();
+        try {
+            int piano = UiUtil.leggiIntero(view.txtPiano.getText(), "Piano");
+            int capienza = UiUtil.leggiIntero(view.txtCapienza.getText(), "Capienza");
+            aulaService.modificaAula(aula, view.txtCodice.getText(), view.txtNome.getText(),
+                    view.txtEdificio.getText(), piano, capienza);
+            svuotaCampi();
+            aggiorna();
+        } catch (ValidationException | ConflictException | PersistenceException ex) {
+            gestisciErrore(ex);
+        }
+    }
+    
+    /**
+     * @brief Gestisce la richiesta di eliminare l'aula selezionata, dopo conferma (UC3).
+     * @details Se l'aula ha prenotazioni il service rifiuta l'eliminazione e il messaggio viene mostrato (UC3 3a).
+     */
+    private void onElimina() {
+        Aula aula = view.tabella.getSelectionModel().getSelectedItem();
+        if (!UiUtil.chiediConferma("Eliminare l'aula " + aula + "?")) {
+            return;
+        }
+        try {
+            aulaService.eliminaAula(aula);
+            svuotaCampi();
+            aggiorna();
+        } catch (ValidationException | ConflictException | PersistenceException ex) {
+            gestisciErrore(ex);
+        }
     }
 
-    /** @brief Gestisce la richiesta di eliminare l'aula selezionata, dopo conferma (UC3). */
-    private void onElimina() {
-        throw new UnsupportedOperationException("TODO");
-    }
 
     /**
      * @brief Gestisce la ricerca delle aule per nome, codice e capienza minima (UC4).
