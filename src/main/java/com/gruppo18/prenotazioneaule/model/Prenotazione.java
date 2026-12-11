@@ -1,5 +1,6 @@
 package com.gruppo18.prenotazioneaule.model;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -19,7 +20,10 @@ import java.time.LocalTime;
  * @invariant getOraInizio() è precedente a getOraFine()
  * @see com.gruppo18.prenotazioneaule.service.PrenotazioneService
  */
-public class Prenotazione {
+public class Prenotazione implements Serializable {
+
+    /** Versione di serializzazione, usata per salvare l'oggetto su file (NF03). */
+    private static final long serialVersionUID = 1L;
 
     /** Identificativo univoco della prenotazione. */
     private final String id;
@@ -56,7 +60,15 @@ public class Prenotazione {
     public Prenotazione(String id, String idSerie, Aula aula, Docente docente,
                         TipoAttivita tipoAttivita, String denominazione,
                         LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("TODO");
+        this.id = id;
+        this.idSerie = idSerie;
+        this.aula = aula;
+        this.docente = docente;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazione = denominazione;
+        this.data = data;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
     }
 
     /**
@@ -64,7 +76,7 @@ public class Prenotazione {
      * @return l'id univoco
      */
     public String getId() {
-        throw new UnsupportedOperationException("TODO");
+        return id;
     }
 
     /**
@@ -72,7 +84,7 @@ public class Prenotazione {
      * @return l'id della serie, oppure null se la prenotazione è singola
      */
     public String getIdSerie() {
-        throw new UnsupportedOperationException("TODO");
+        return idSerie;
     }
 
     /**
@@ -80,7 +92,7 @@ public class Prenotazione {
      * @return l'aula
      */
     public Aula getAula() {
-        throw new UnsupportedOperationException("TODO");
+        return aula;
     }
 
     /**
@@ -88,7 +100,7 @@ public class Prenotazione {
      * @return il docente
      */
     public Docente getDocente() {
-        throw new UnsupportedOperationException("TODO");
+        return docente;
     }
 
     /**
@@ -96,7 +108,7 @@ public class Prenotazione {
      * @return il tipo di attività
      */
     public TipoAttivita getTipoAttivita() {
-        throw new UnsupportedOperationException("TODO");
+        return tipoAttivita;
     }
 
     /**
@@ -104,7 +116,7 @@ public class Prenotazione {
      * @return la denominazione
      */
     public String getDenominazione() {
-        throw new UnsupportedOperationException("TODO");
+        return denominazione;
     }
 
     /**
@@ -112,7 +124,7 @@ public class Prenotazione {
      * @return la data
      */
     public LocalDate getData() {
-        throw new UnsupportedOperationException("TODO");
+        return data;
     }
 
     /**
@@ -120,7 +132,7 @@ public class Prenotazione {
      * @return l'ora di inizio
      */
     public LocalTime getOraInizio() {
-        throw new UnsupportedOperationException("TODO");
+        return oraInizio;
     }
 
     /**
@@ -128,7 +140,7 @@ public class Prenotazione {
      * @return l'ora di fine
      */
     public LocalTime getOraFine() {
-        throw new UnsupportedOperationException("TODO");
+        return oraFine;
     }
 
     /**
@@ -149,7 +161,13 @@ public class Prenotazione {
      */
     public void aggiorna(Aula aula, Docente docente, TipoAttivita tipoAttivita, String denominazione,
                          LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("TODO");
+        this.aula = aula;
+        this.docente = docente;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazione = denominazione;
+        this.data = data;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
     }
 
     /**
@@ -157,7 +175,7 @@ public class Prenotazione {
      * @return true se idSerie è diverso da null, false se la prenotazione è singola
      */
     public boolean isRicorrente() {
-        throw new UnsupportedOperationException("TODO");
+        return idSerie != null;
     }
 
     /**
@@ -165,7 +183,7 @@ public class Prenotazione {
      * @return data e ora di inizio combinate
      */
     public LocalDateTime getInizio() {
-        throw new UnsupportedOperationException("TODO");
+        return LocalDateTime.of(data, oraInizio);
     }
 
     /**
@@ -178,7 +196,7 @@ public class Prenotazione {
      * @return true se l'inizio della prenotazione è successivo a @p adesso
      */
     public boolean isFutura(LocalDateTime adesso) {
-        throw new UnsupportedOperationException("TODO");
+        return getInizio().isAfter(adesso);
     }
 
     /**
@@ -194,6 +212,6 @@ public class Prenotazione {
      * @return true se il giorno coincide e le due fasce orarie si sovrappongono
      */
     public boolean siSovrappone(LocalDate giorno, LocalTime inizio, LocalTime fine) {
-        throw new UnsupportedOperationException("TODO");
+        return data.equals(giorno) && oraInizio.isBefore(fine) && inizio.isBefore(oraFine);
     }
 }
