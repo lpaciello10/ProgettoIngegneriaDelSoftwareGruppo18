@@ -1,15 +1,20 @@
 package com.gruppo18.prenotazioneaule.ui;
 
+import com.gruppo18.prenotazioneaule.exceptions.ConflictException;
+import com.gruppo18.prenotazioneaule.exceptions.PersistenceException;
+import com.gruppo18.prenotazioneaule.exceptions.ValidationException;
+import com.gruppo18.prenotazioneaule.model.Aula;
 import com.gruppo18.prenotazioneaule.service.AulaService;
-import javafx.scene.Node;
+import java.util.List;
 
 /**
  * @brief Controller dell'area "Aule" (UC1, UC2, UC3, UC4).
  *
- * @details Riceve le richieste dell'Amministratore sulle aule (registrazione, modifica,
- * eliminazione, ricerca), le inoltra ad AulaService e comunica l'esito. Non contiene logica di
- * business: intercetta ValidationException, ConflictException e PersistenceException e ne
- * comunica il messaggio (NF04). Prima di eliminare chiede conferma (UC3 2a).
+ * @details Collega AulaView ad AulaService: legge i dati inseriti dall'Amministratore, chiama il
+ * service e comunica l'esito. Non contiene logica di business: intercetta ValidationException,
+ * ConflictException e PersistenceException e ne mostra il messaggio (NF04). Prima di eliminare
+ * chiede conferma (UC3 2a). Quando si seleziona un'aula nell'elenco i suoi dati compaiono nei
+ * campi, e i comandi di modifica ed eliminazione sono abilitati solo se c'è una selezione.
  *
  * @par Requisiti coperti
  * FI01-FI04, IU01 (ricerca per codice), IU02 (elenco aule).
@@ -18,18 +23,36 @@ public class AulaController {
 
     /** Service della logica di business sulle aule. */
     private final AulaService aulaService;
+    /** Vista controllata. */
+    private final AulaView view;
 
     /**
-     * @brief Crea il controller e carica l'elenco delle aule.
+     * @brief Crea il controller, collega i comandi della vista e carica l'elenco delle aule.
      * @param aulaService service delle aule
+     * @param view        vista dell'area Aule
      */
-    public AulaController(AulaService aulaService) {
-        throw new UnsupportedOperationException("TODO");
+    public AulaController(AulaService aulaService, AulaView view) {
+        this.aulaService = aulaService;
+        this.view = view;
+
+        view.btnModifica.disableProperty().bind(view.tabella.getSelectionModel().selectedItemProperty().isNull());
+        view.btnElimina.disableProperty().bind(view.tabella.getSelectionModel().selectedItemProperty().isNull());
+
+        view.btnRegistra.setOnAction(event -> onRegistra());
+        view.btnModifica.setOnAction(event -> onModifica());
+        view.btnElimina.setOnAction(event -> onElimina());
+        view.btnSvuota.setOnAction(event -> svuotaCampi());
+        view.btnCerca.setOnAction(event -> onCerca());
+        view.btnMostraTutte.setOnAction(event -> aggiorna());
+        view.tabella.getSelectionModel().selectedItemProperty()
+                .addListener((osservato, vecchia, nuova) -> mostraNeiCampi(nuova));
+
+        aggiorna();
     }
 
     /**
-     * @brief Restituisce la vista dell'area Aule.
-     * @return l'elemento radice della vista
+     * @brief Rilegge l'elenco completo delle aule dal service e lo mostra.
+     * @details Chiamato dopo ogni modifica e quando l'Amministratore chiede di vedere tutte le aule.
      */
     public Node getView() {
         throw new UnsupportedOperationException("TODO");
