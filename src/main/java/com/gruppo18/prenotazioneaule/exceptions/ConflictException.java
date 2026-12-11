@@ -15,6 +15,8 @@ package com.gruppo18.prenotazioneaule.exceptions;
  */
 public class ConflictException extends RuntimeException {
 
+    /** Versione di serializzazione. */
+    private static final long serialVersionUID = 1L;
 
     /**
      * @brief Crea l'eccezione.
