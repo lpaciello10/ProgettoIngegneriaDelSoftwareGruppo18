@@ -106,13 +106,65 @@ public class AulaController {
             gestisciErrore(ex);
         }
     }
-
-
     /**
      * @brief Gestisce la ricerca delle aule per nome, codice e capienza minima (UC4).
-     * @details Se nessuna aula corrisponde comunica che non ci sono corrispondenze (UC4 4a).
+     * @details Se nessuna aula corrisponde la tabella resta vuota e lo comunica (UC4 4a).
      */
     private void onCerca() {
-        throw new UnsupportedOperationException("TODO");
+        try {
+            Integer capienzaMinima = UiUtil.leggiInteroFacoltativo(view.txtCercaCapienza.getText(), "Capienza minima");
+            List<Aula> trovate = aulaService.cercaAule(view.txtCercaNome.getText(),
+                    view.txtCercaCodice.getText(), capienzaMinima);
+            mostra(trovate);
+            if (trovate.isEmpty()) {
+                UiUtil.mostraInformazione("Nessuna aula corrisponde ai criteri di ricerca.");
+            }
+        } catch (ValidationException ex) {
+            gestisciErrore(ex);
+        }
+    }
+ /**
+     * @brief Mostra nella tabella le aule indicate.
+     * @param aule aule da mostrare
+     */
+    private void mostra(List<Aula> aule) {
+        view.tabella.getItems().setAll(aule);
+    }
+
+    /**
+     * @brief Copia nei campi i dati dell'aula selezionata.
+     * @param aula aula selezionata, null se la selezione è stata tolta
+     */
+    private void mostraNeiCampi(Aula aula) {
+        if (aula == null) {
+            return;
+        }
+        view.txtCodice.setText(aula.getCodice());
+        view.txtNome.setText(aula.getNome());
+        view.txtEdificio.setText(aula.getEdificio());
+        view.txtPiano.setText(String.valueOf(aula.getPiano()));
+        view.txtCapienza.setText(String.valueOf(aula.getCapienza()));
+    }
+/** @brief Svuota i campi e toglie la selezione dalla tabella. */
+    private void svuotaCampi() {
+        view.txtCodice.clear();
+        view.txtNome.clear();
+        view.txtEdificio.clear();
+        view.txtPiano.clear();
+        view.txtCapienza.clear();
+        view.tabella.getSelectionModel().clearSelection();
+    }
+
+    /**
+     * @brief Comunica un errore all'Amministratore.
+     * @details Dopo un errore di salvataggio l'Archivio ha ripristinato i dati precedenti,
+     * quindi l'elenco viene riletto.
+     * @param ex eccezione intercettata
+     */
+    private void gestisciErrore(RuntimeException ex) {
+        UiUtil.mostraErrore(ex.getMessage());
+        if (ex instanceof PersistenceException) {
+            aggiorna();
+        }
     }
 }
