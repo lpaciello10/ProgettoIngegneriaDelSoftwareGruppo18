@@ -48,11 +48,14 @@ public final class UiUtil {
     }
 
     /**
-     * @brief Comunica all'Amministratore un'informazione (per esempio l'esito di un'esportazione).
+     * @brief Mostra una finestra con un'informazione (per esempio l'esito di un'esportazione).
      * @param messaggio testo da comunicare
      */
     public static void mostraInformazione(String messaggio) {
-        throw new UnsupportedOperationException("TODO");
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, messaggio);
+        alert.setTitle("Informazione");
+        alert.setHeaderText(null);
+        alert.showAndWait();
     }
 
     /**
