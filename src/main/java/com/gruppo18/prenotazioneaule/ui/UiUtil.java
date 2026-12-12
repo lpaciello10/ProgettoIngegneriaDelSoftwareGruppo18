@@ -64,7 +64,11 @@ public final class UiUtil {
      * @return true se l'Amministratore conferma, false se annulla (flussi 2a di UC3, UC7, UC13, UC14, UC16)
      */
     public static boolean chiediConferma(String domanda) {
-        throw new UnsupportedOperationException("TODO");
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, domanda, ButtonType.OK, ButtonType.CANCEL);
+        alert.setTitle("Conferma");
+        alert.setHeaderText(null);
+        Optional<ButtonType> risposta = alert.showAndWait();
+        return risposta.isPresent() && risposta.get() == ButtonType.OK;
     }
 
     /**
