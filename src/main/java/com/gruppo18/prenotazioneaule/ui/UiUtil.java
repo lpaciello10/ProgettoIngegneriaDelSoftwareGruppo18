@@ -71,25 +71,40 @@ public final class UiUtil {
         return risposta.isPresent() && risposta.get() == ButtonType.OK;
     }
 
+
     /**
      * @brief Converte un testo inserito in un'ora nel formato HH:mm.
      * @param testo testo inserito
      * @param nomeCampo nome del dato, usato nel messaggio d'errore
      * @return l'ora corrispondente
-     * @throws ValidationException se il testo non è un'ora valida
+     * @throws ValidationException se il testo è vuoto o non è un'ora valida
      */
     public static LocalTime leggiOra(String testo, String nomeCampo) {
-        throw new UnsupportedOperationException("TODO");
+        if (testo == null || testo.trim().isEmpty()) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio.");
+        }
+        try {
+            return LocalTime.parse(testo.trim());
+        } catch (DateTimeParseException ex) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" deve essere un'ora nel formato HH:mm.");
+        }
     }
+
 
     /**
      * @brief Converte un testo inserito in un numero intero.
      * @param testo testo inserito
      * @param nomeCampo nome del dato, usato nel messaggio d'errore
      * @return il numero corrispondente
-     * @throws ValidationException se il testo non è un intero
+     * @throws ValidationException se il testo è vuoto o non è un intero
      */
     public static int leggiIntero(String testo, String nomeCampo) {
-        throw new UnsupportedOperationException("TODO");
+        if (testo == null || testo.trim().isEmpty()) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio.");
+        }
+        try {
+            return Integer.parseInt(testo.trim());
+        } catch (NumberFormatException ex) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" deve essere un numero intero.");
+        }
     }
-}
