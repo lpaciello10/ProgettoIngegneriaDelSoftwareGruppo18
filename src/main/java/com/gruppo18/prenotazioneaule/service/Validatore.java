@@ -49,7 +49,9 @@ public final class Validatore {
      * @throws ValidationException se @p valore è null
      */
     public static void richiediPresente(Object valore, String nomeCampo) {
-        throw new UnsupportedOperationException("TODO");
+        if (valore == null) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio. ");
+        }
     }
 
     /**
