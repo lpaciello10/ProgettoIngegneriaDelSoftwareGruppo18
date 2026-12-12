@@ -121,4 +121,31 @@ public final class UiUtil {
         }
         return leggiIntero(testo, nomeCampo);
     }
-    
+        /**
+     * @brief Crea una colonna di tabella che mostra un testo ricavato da ogni elemento.
+     * @param titolo intestazione della colonna
+     * @param valore funzione che dato un elemento restituisce il testo da mostrare
+     * @param <T> tipo degli elementi della tabella
+     * @return la colonna pronta da aggiungere alla tabella
+     */
+    public static <T> TableColumn<T, String> creaColonna(String titolo, Function<T, String> valore) {
+        TableColumn<T, String> colonna = new TableColumn<>(titolo);
+        colonna.setCellValueFactory(cella -> new SimpleStringProperty(valore.apply(cella.getValue())));
+        return colonna;
+    }
+        /**
+     * @brief Sostituisce gli elementi di un elenco a scelta mantenendo la scelta già fatta.
+     * @param elenco elenco a scelta da aggiornare
+     * @param elementi nuovi elementi
+     * @param <T> tipo degli elementi
+     * @post se l'elemento prima selezionato è ancora tra i nuovi elementi resta selezionato
+     */
+    public static <T> void aggiornaElenco(ComboBox<T> elenco, List<T> elementi) {
+        T scelto = elenco.getValue();
+        elenco.getItems().setAll(elementi);
+        if (scelto != null && elementi.contains(scelto)) {
+            elenco.setValue(scelto);
+        } else {
+            elenco.setValue(null);
+        }
+    }
