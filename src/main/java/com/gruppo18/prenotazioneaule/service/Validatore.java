@@ -61,6 +61,10 @@ public final class Validatore {
      * @throws ValidationException se un'ora è null oppure @p inizio non precede @p fine
      */
     public static void richiediIntervallo(LocalTime inizio, LocalTime fine) {
-        throw new UnsupportedOperationException("TODO");
+        richiediPresente(inizio, "Ora di inizio");
+        richiediPresente(fine, "Ora di fine");
+        if(inizio.isBefore(fine)) {
+            throw new ValidationException("L'ora di inizio deve precedere l'ora di fine.");
+        }
     }
 }
