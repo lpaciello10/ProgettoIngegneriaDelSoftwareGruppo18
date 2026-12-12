@@ -149,3 +149,22 @@ public final class UiUtil {
             elenco.setValue(null);
         }
     }
+    /**
+     * @brief Crea la tabella che elenca le prenotazioni, usata in più aree dell'interfaccia.
+     * @return la tabella vuota, con le colonne Data, Orario, Aula, Docente, Tipo, Denominazione e Serie
+     */
+    public static TableView<Prenotazione> creaTabellaPrenotazioni() {
+        TableView<Prenotazione> tabella = new TableView<>();
+        tabella.getColumns().add(creaColonna("Data", (Prenotazione p) -> p.getData().toString()));
+        tabella.getColumns().add(creaColonna("Orario",
+                (Prenotazione p) -> p.getOraInizio() + " - " + p.getOraFine()));
+        tabella.getColumns().add(creaColonna("Aula", (Prenotazione p) -> p.getAula().toString()));
+        tabella.getColumns().add(creaColonna("Docente", (Prenotazione p) -> p.getDocente().toString()));
+        tabella.getColumns().add(creaColonna("Tipo", (Prenotazione p) -> p.getTipoAttivita().toString()));
+        tabella.getColumns().add(creaColonna("Denominazione", (Prenotazione p) -> p.getDenominazione()));
+        tabella.getColumns().add(creaColonna("Serie",
+                (Prenotazione p) -> p.isRicorrente() ? "Ricorrente" : "Singola"));
+        tabella.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabella.setPlaceholder(new Label("Nessuna prenotazione da mostrare"));
+        return tabella;
+    }
