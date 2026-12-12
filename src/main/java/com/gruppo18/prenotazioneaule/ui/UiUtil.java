@@ -108,3 +108,17 @@ public final class UiUtil {
             throw new ValidationException("Il campo \"" + nomeCampo + "\" deve essere un numero intero.");
         }
     }
+            /**
+     * @brief Converte un testo facoltativo in un numero intero.
+     * @param testo testo inserito, anche vuoto
+     * @param nomeCampo nome del dato, usato nel messaggio d'errore
+     * @return il numero corrispondente, oppure null se il testo è vuoto
+     * @throws ValidationException se il testo non è vuoto e non è un intero
+     */
+    public static Integer  leggiInteroFacoltativo(String testo, String nomeCampo) {
+        if (testo == null || testo.trim().isEmpty()) {
+            return null;
+        }
+        return leggiIntero(testo, nomeCampo);
+    }
+    
