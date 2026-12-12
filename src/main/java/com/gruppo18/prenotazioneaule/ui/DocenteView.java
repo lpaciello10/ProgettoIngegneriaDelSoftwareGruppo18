@@ -35,4 +35,40 @@ import javafx.scene.layout.VBox;
     /** Elenco dei docenti. */
     public final TableView<Docente> tabella = new TableView<>();
 
+    /** @brief Costruisce la vista disponendo i componenti. */
+    public DocenteView() {
+        super(14);
+        setPadding(new Insets(18));
+        getStyleClass().add("vista");
 
+        txtNome.setPromptText("es. Maria");
+        txtCognome.setPromptText("es. Rossi");
+        txtEmail.setPromptText("es. m.rossi@unisa.it");
+        GridPane modulo = UiUtil.creaModulo();
+        UiUtil.aggiungiCampo(modulo, "Nome", txtNome, 0, 0);
+        UiUtil.aggiungiCampo(modulo, "Cognome", txtCognome, 1, 0);
+        UiUtil.aggiungiCampo(modulo, "E-mail", txtEmail, 0, 1);
+
+        btnRegistra.getStyleClass().add("principale");
+        btnElimina.getStyleClass().add("pericolo");
+        HBox comandi = new HBox(10, btnRegistra, btnModifica, btnSvuota, btnElimina);
+
+        txtCerca.setPromptText("Cognome o e-mail");
+        HBox.setHgrow(txtCerca, Priority.ALWAYS);
+        HBox ricerca = new HBox(10, txtCerca, btnCerca, btnMostraTutti);
+
+        tabella.getColumns().add(UiUtil.<Docente>creaColonna("Cognome", d -> d.getCognome()));
+        tabella.getColumns().add(UiUtil.<Docente>creaColonna("Nome", d -> d.getNome()));
+        tabella.getColumns().add(UiUtil.<Docente>creaColonna("E-mail", d -> d.getEmail()));
+        tabella.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabella.setPlaceholder(new Label("Nessun docente da mostrare"));
+        VBox.setVgrow(tabella, Priority.ALWAYS);
+        lblTotale.getStyleClass().add("nota");
+        VBox elenco = UiUtil.creaSezione("Elenco dei docenti", tabella, lblTotale);
+        VBox.setVgrow(elenco, Priority.ALWAYS);
+
+        getChildren().addAll(UiUtil.creaSezione("Dati del docente", modulo, comandi),
+                UiUtil.creaSezione("Ricerca", ricerca),
+                elenco);
+    }
+}
