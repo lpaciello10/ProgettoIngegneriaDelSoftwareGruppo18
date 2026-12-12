@@ -36,4 +36,40 @@ public class DisponibilitaView extends VBox {
     /** Elenco delle aule libere. */
     public final TableView<Aula> tabella = new TableView<>();
 
+    /** @brief Costruisce la vista disponendo i componenti. */
+    public DisponibilitaView() {
+        super(14);
+        setPadding(new Insets(18));
+        getStyleClass().add("vista");
 
+        dpData.setEditable(false);
+        dpData.setPromptText("Scegli la data");
+        txtOraInizio.setPromptText("HH:mm");
+        txtOraFine.setPromptText("HH:mm");
+        txtCapienzaMinima.setPromptText("Facoltativa");
+
+        GridPane modulo = UiUtil.creaModulo();
+        UiUtil.aggiungiCampo(modulo, "Data", dpData, 0, 0);
+        UiUtil.aggiungiCampo(modulo, "Ora di inizio", txtOraInizio, 1, 0);
+        UiUtil.aggiungiCampo(modulo, "Capienza minima", txtCapienzaMinima, 0, 1);
+        UiUtil.aggiungiCampo(modulo, "Ora di fine", txtOraFine, 1, 1);
+
+        btnCerca.getStyleClass().add("principale");
+        HBox comandi = new HBox(10, btnCerca);
+
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Codice", a -> a.getCodice()));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Nome", a -> a.getNome()));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Edificio", a -> a.getEdificio()));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Piano", a -> String.valueOf(a.getPiano())));
+        tabella.getColumns().add(UiUtil.<Aula>creaColonna("Capienza", a -> String.valueOf(a.getCapienza())));
+        tabella.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabella.setPlaceholder(new Label("Nessuna ricerca eseguita"));
+        VBox.setVgrow(tabella, Priority.ALWAYS);
+        lblEsito.getStyleClass().add("nota");
+        VBox elenco = UiUtil.creaSezione("Aule libere", lblEsito, tabella);
+        VBox.setVgrow(elenco, Priority.ALWAYS);
+
+        getChildren().addAll(UiUtil.creaSezione("Criteri di ricerca", modulo, comandi),
+                elenco);
+    }
+}
