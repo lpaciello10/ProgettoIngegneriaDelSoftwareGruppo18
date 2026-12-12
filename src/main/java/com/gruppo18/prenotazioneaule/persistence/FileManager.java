@@ -1,106 +1,99 @@
 package com.gruppo18.prenotazioneaule.persistence;
 
 import com.gruppo18.prenotazioneaule.exceptions.PersistenceException;
-import com.gruppo18.prenotazioneaule.model.Aula;
-import com.gruppo18.prenotazioneaule.model.Docente;
 import com.gruppo18.prenotazioneaule.model.Prenotazione;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @brief Legge e scrive su file locale gli archivi e il programma esportato.
+ * @brief Legge e scrive su file locale l'archivio dei dati e il programma esportato.
  *
- * @details I tre archivi sono tre file di testo CSV, con separatore ';' e una prima riga di
- * intestazione, salvati in una cartella scelta alla creazione:
- * - `aule.csv`: codice;nome;edificio;piano;capienza
- * - `docenti.csv`: nome;cognome;email
- * - `prenotazioni.csv`: id;idSerie;codiceAula;emailDocente;tipoAttivita;denominazione;data;oraInizio;oraFine
+ * @details L'archivio è salvato per serializzazione (ObjectOutputStream) in un unico file
+ * binario, `archivio.bin`, dentro una cartella scelta alla creazione. Il file contiene un
+ * oggetto DatiArchivio con aule, docenti e prenotazioni, così i riferimenti tra le
+ * prenotazioni e le loro aule e docenti si ricostruiscono da soli alla lettura. Se il file non
+ * esiste, il caricamento restituisce dati vuoti (NF03).
  *
- * Le prenotazioni fanno riferimento ad aula e docente tramite codice ed e-mail: al
- * caricamento FileManager ricostruisce i riferimenti agli oggetti. Se un file non esiste il
- * caricamento restituisce una lista vuota (NF03). Ogni scrittura è atomica: i dati vanno
- * prima in un file temporaneo che poi sostituisce l'originale, così in caso di errore
- * l'ultimo file valido resta integro (NF05). I caratteri speciali nei campi (';', a capo e
- * '\\') sono protetti con una sequenza di escape.
+ * La scrittura è prudente: i dati vanno prima in un file temporaneo che poi sostituisce
+ * l'originale, così se la scrittura fallisce l'ultimo file valido resta integro (NF05).
+ * Il programma esportato (UC17) è invece un normale file di testo leggibile.
  *
  * @par Requisiti coperti
  * NF03, NF04, NF05, UC17 (esportazione).
  */
 public class FileManager {
 
-    /** Cartella che contiene i file di archivio. */
+    /** Nome del file dell'archivio nella cartella dei dati. */
+    private static final String NOME_FILE = "archivio.bin";
+
+    /** Cartella che contiene il file di archivio. */
     private final Path cartella;
 
     /**
      * @brief Crea un gestore che lavora nella cartella indicata.
-     * @param cartella cartella dei file di archivio; viene creata al primo salvataggio se manca
+     * @param cartella cartella del file di archivio; viene creata al primo salvataggio se manca
      */
     public FileManager(Path cartella) {
-        throw new UnsupportedOperationException("TODO");
+        this.cartella = cartella;
     }
 
     /**
-     * @brief Carica le aule dal file `aule.csv`.
-     * @return le aule lette, in lista vuota se il file non esiste
-     * @throws PersistenceException se il file esiste ma non è leggibile o è malformato
+     * @brief Carica aule, docenti e prenotazioni dal file `archivio.bin`.
+     * @return i dati letti; dati vuoti se il file non esiste
+     * @throws PersistenceException se il file esiste ma non è leggibile o non contiene un archivio valido
      */
-    public List<Aula> caricaAule() {
-        throw new UnsupportedOperationException("TODO");
+    public DatiArchivio carica() {
+        File file = cartella.resolve(NOME_FILE).toFile();
+        if (!file.exists()) {
+            return new DatiArchivio(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(new FileInputStream(file)))) {
+            return (DatiArchivio) in.readObject();
+        } catch (IOException | ClassNotFoundException | ClassCastException ex) {
+            throw new PersistenceException("Impossibile leggere il file " + NOME_FILE
+                    + ": non è un archivio valido.", ex);
+        }
     }
 
     /**
-     * @brief Carica i docenti dal file `docenti.csv`.
-     * @return i docenti letti, in lista vuota se il file non esiste
-     * @throws PersistenceException se il file esiste ma non è leggibile o è malformato
-     */
-    public List<Docente> caricaDocenti() {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Carica le prenotazioni dal file `prenotazioni.csv` e ricostruisce i riferimenti.
-     * @param aule    aule già caricate, usate per risolvere il codice aula di ogni riga
-     * @param docenti docenti già caricati, usati per risolvere l'e-mail di ogni riga
-     * @return le prenotazioni lette, in lista vuota se il file non esiste
-     * @throws PersistenceException se il file è malformato o se una riga cita un'aula o un
-     *         docente che non esistono
-     */
-    public List<Prenotazione> caricaPrenotazioni(List<Aula> aule, List<Docente> docenti) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Salva le aule in `aule.csv` in modo atomico.
-     * @param aule aule da salvare
+     * @brief Salva aule, docenti e prenotazioni nel file `archivio.bin`.
+     * @param dati dati da salvare
      * @throws PersistenceException se la scrittura fallisce; il file precedente resta integro
      */
-    public void salvaAule(List<Aula> aule) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Salva i docenti in `docenti.csv` in modo atomico.
-     * @param docenti docenti da salvare
-     * @throws PersistenceException se la scrittura fallisce; il file precedente resta integro
-     */
-    public void salvaDocenti(List<Docente> docenti) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Salva le prenotazioni in `prenotazioni.csv` in modo atomico.
-     * @param prenotazioni prenotazioni da salvare
-     * @throws PersistenceException se la scrittura fallisce; il file precedente resta integro
-     */
-    public void salvaPrenotazioni(List<Prenotazione> prenotazioni) {
-        throw new UnsupportedOperationException("TODO");
+    public void salva(DatiArchivio dati) {
+        File temporaneo = cartella.resolve(NOME_FILE + ".tmp").toFile();
+        try {
+            Files.createDirectories(cartella);
+            try (ObjectOutputStream out = new ObjectOutputStream(
+                    new BufferedOutputStream(new FileOutputStream(temporaneo)))) {
+                out.writeObject(dati);
+            }
+            Files.move(temporaneo.toPath(), cartella.resolve(NOME_FILE), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ex) {
+            throw new PersistenceException("Impossibile salvare il file " + NOME_FILE + ".", ex);
+        }
     }
 
     /**
      * @brief Esporta su un file di testo il programma di un'aula o di un docente (UC17).
      *
-     * @details Dopo il titolo scrive una riga per ogni prenotazione, ordinate per giorno e
-     * fascia oraria, con data, ora di inizio e fine, aula, docente, tipo e denominazione.
+     * @details Dopo il titolo scrive una riga per ogni prenotazione, nell'ordine ricevuto (il
+     * programma arriva già ordinato per giorno e fascia oraria da ProgrammaService), con data,
+     * ora di inizio e fine, aula, docente, tipo e denominazione.
      *
      * @param file         file di destinazione scelto dall'Amministratore
      * @param titolo       titolo del programma (per esempio aula o docente e periodo)
@@ -108,46 +101,19 @@ public class FileManager {
      * @throws PersistenceException se il file non può essere scritto
      */
     public void esportaProgramma(Path file, String titolo, List<Prenotazione> prenotazioni) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Legge un file CSV e restituisce i campi di ogni riga dati.
-     * @param nomeFile nome del file nella cartella di archivio
-     * @param campiAttesi numero di campi che ogni riga deve avere
-     * @return le righe dati (intestazione esclusa), con i campi già privi di escape;
-     *         lista vuota se il file non esiste
-     * @throws PersistenceException se il file non è leggibile o una riga ha un numero di campi errato
-     */
-    private List<String[]> leggiRighe(String nomeFile, int campiAttesi) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Scrive le righe in un file temporaneo e lo sostituisce al file originale.
-     * @param nomeFile nome del file di destinazione nella cartella di archivio
-     * @param righe    righe da scrivere, intestazione inclusa
-     * @throws PersistenceException se la scrittura o la sostituzione falliscono
-     */
-    private void scriviAtomico(String nomeFile, List<String> righe) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Compone una riga CSV proteggendo i caratteri speciali di ogni campo.
-     * @param campi valori della riga
-     * @return la riga con campi separati da ';'
-     */
-    private static String componiRiga(String... campi) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @brief Divide una riga CSV nei suoi campi e rimuove le sequenze di escape.
-     * @param riga riga letta dal file
-     * @return i campi della riga
-     */
-    private static String[] dividiRiga(String riga) {
-        throw new UnsupportedOperationException("TODO");
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(file.toFile()), StandardCharsets.UTF_8))) {
+            writer.write(titolo);
+            writer.newLine();
+            writer.newLine();
+            for (Prenotazione p : prenotazioni) {
+                writer.write(p.getData() + "  " + p.getOraInizio() + "-" + p.getOraFine()
+                        + "  " + p.getAula() + "  " + p.getDocente()
+                        + "  " + p.getTipoAttivita() + "  " + p.getDenominazione());
+                writer.newLine();
+            }
+        } catch (IOException ex) {
+            throw new PersistenceException("Impossibile scrivere il file " + file + ".", ex);
+        }
     }
 }
