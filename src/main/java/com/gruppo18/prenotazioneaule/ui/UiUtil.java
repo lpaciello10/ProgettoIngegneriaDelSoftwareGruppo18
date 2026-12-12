@@ -168,3 +168,18 @@ public final class UiUtil {
         tabella.setPlaceholder(new Label("Nessuna prenotazione da mostrare"));
         return tabella;
     }
+    
+    /**
+     * @brief Crea una sezione di una vista: un riquadro con un'intestazione e i componenti dati.
+     * @param titolo intestazione della sezione
+     * @param contenuto componenti da inserire nel riquadro, nell'ordine
+     * @return il riquadro con la classe di stile "sezione"
+     */
+    public static VBox creaSezione(String titolo, Node... contenuto) {
+        Label intestazione = new Label(titolo);
+        intestazione.getStyleClass().add("sezione-titolo");
+        VBox sezione = new VBox(10, intestazione);
+        sezione.getStyleClass().add("sezione");
+        sezione.getChildren().addAll(contenuto);
+        return sezione;
+    }
