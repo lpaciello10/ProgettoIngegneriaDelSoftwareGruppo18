@@ -24,7 +24,10 @@ public final class Validatore {
      * @throws ValidationException se il testo è null, vuoto o composto da soli spazi
      */
     public static String richiediTesto(String valore, String nomeCampo) {
-        throw new UnsupportedOperationException("TODO");
+        if (valore == null || valore.trim().isEmpty()) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio. ");
+        }
+        return valore.trim();
     }
 
     /**
