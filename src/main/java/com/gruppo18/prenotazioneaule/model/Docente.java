@@ -1,5 +1,7 @@
 package com.gruppo18.prenotazioneaule.model;
 
+import java.io.Serializable;
+
 /**
  * @brief Docente responsabile di una o più prenotazioni (ED01).
  *
@@ -13,7 +15,10 @@ package com.gruppo18.prenotazioneaule.model;
  *
  * @see com.gruppo18.prenotazioneaule.service.DocenteService
  */
-public class Docente {
+public class Docente implements Serializable {
+
+    /** Versione di serializzazione, usata per salvare l'oggetto su file (NF03). */
+    private static final long serialVersionUID = 1L;
 
     /** Nome del docente. */
     private String nome;
@@ -30,7 +35,9 @@ public class Docente {
      * @pre I parametri sono già stati validati da DocenteService (VC07).
      */
     public Docente(String nome, String cognome, String email) {
-        throw new UnsupportedOperationException("TODO");
+        this.nome = nome;
+        this.cognome = cognome;
+        this.email = email;
     }
 
     /**
@@ -38,7 +45,7 @@ public class Docente {
      * @return il nome
      */
     public String getNome() {
-        throw new UnsupportedOperationException("TODO");
+        return nome;
     }
 
     /**
@@ -46,7 +53,7 @@ public class Docente {
      * @return il cognome
      */
     public String getCognome() {
-        throw new UnsupportedOperationException("TODO");
+        return cognome;
     }
 
     /**
@@ -54,7 +61,7 @@ public class Docente {
      * @return l'e-mail
      */
     public String getEmail() {
-        throw new UnsupportedOperationException("TODO");
+        return email;
     }
 
     /**
@@ -62,7 +69,7 @@ public class Docente {
      * @param nome nuovo nome, non vuoto
      */
     public void setNome(String nome) {
-        throw new UnsupportedOperationException("TODO");
+        this.nome = nome;
     }
 
     /**
@@ -70,7 +77,7 @@ public class Docente {
      * @param cognome nuovo cognome, non vuoto
      */
     public void setCognome(String cognome) {
-        throw new UnsupportedOperationException("TODO");
+        this.cognome = cognome;
     }
 
     /**
@@ -80,15 +87,15 @@ public class Docente {
      * @post getEmail() restituisce @p email; le prenotazioni del docente restano collegate.
      */
     public void setEmail(String email) {
-        throw new UnsupportedOperationException("TODO");
+        this.email = email;
     }
 
     /**
-     * @brief Restituisce una descrizione breve, usata nei menu a tendina.
+     * @brief Restituisce una descrizione breve, usata per presentare l'elemento all'Amministratore.
      * @return una stringa nel formato "cognome nome (email)"
      */
     @Override
     public String toString() {
-        throw new UnsupportedOperationException("TODO");
+        return cognome + " " + nome + " (" + email + ")";
     }
 }

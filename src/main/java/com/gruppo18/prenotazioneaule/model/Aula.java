@@ -1,5 +1,7 @@
 package com.gruppo18.prenotazioneaule.model;
 
+import java.io.Serializable;
+
 /**
  * @brief Aula universitaria che può essere prenotata (ED02).
  *
@@ -15,7 +17,10 @@ package com.gruppo18.prenotazioneaule.model;
  *
  * @see com.gruppo18.prenotazioneaule.service.AulaService
  */
-public class Aula {
+public class Aula implements Serializable {
+
+    /** Versione di serializzazione, usata per salvare l'oggetto su file (NF03). */
+    private static final long serialVersionUID = 1L;
 
     /** Codice identificativo univoco dell'aula. */
     private String codice;
@@ -38,7 +43,11 @@ public class Aula {
      * @pre I parametri sono già stati validati da AulaService (VC07).
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza) {
-        throw new UnsupportedOperationException("TODO");
+        this.codice = codice;
+        this.nome = nome;
+        this.edificio = edificio;
+        this.piano = piano;
+        this.capienza = capienza;
     }
 
     /**
@@ -46,7 +55,7 @@ public class Aula {
      * @return il codice dell'aula
      */
     public String getCodice() {
-        throw new UnsupportedOperationException("TODO");
+        return codice;
     }
 
     /**
@@ -54,7 +63,7 @@ public class Aula {
      * @return il nome dell'aula
      */
     public String getNome() {
-        throw new UnsupportedOperationException("TODO");
+        return nome;
     }
 
     /**
@@ -62,7 +71,7 @@ public class Aula {
      * @return il nome dell'edificio
      */
     public String getEdificio() {
-        throw new UnsupportedOperationException("TODO");
+        return edificio;
     }
 
     /**
@@ -70,7 +79,7 @@ public class Aula {
      * @return il piano
      */
     public int getPiano() {
-        throw new UnsupportedOperationException("TODO");
+        return piano;
     }
 
     /**
@@ -78,7 +87,7 @@ public class Aula {
      * @return il numero massimo di posti
      */
     public int getCapienza() {
-        throw new UnsupportedOperationException("TODO");
+        return capienza;
     }
 
     /**
@@ -88,7 +97,7 @@ public class Aula {
      * @post getCodice() restituisce @p codice; le prenotazioni dell'aula restano collegate.
      */
     public void setCodice(String codice) {
-        throw new UnsupportedOperationException("TODO");
+        this.codice = codice;
     }
 
     /**
@@ -96,7 +105,7 @@ public class Aula {
      * @param nome nuovo nome, non vuoto
      */
     public void setNome(String nome) {
-        throw new UnsupportedOperationException("TODO");
+        this.nome = nome;
     }
 
     /**
@@ -104,7 +113,7 @@ public class Aula {
      * @param edificio nuovo edificio, non vuoto
      */
     public void setEdificio(String edificio) {
-        throw new UnsupportedOperationException("TODO");
+        this.edificio = edificio;
     }
 
     /**
@@ -112,7 +121,7 @@ public class Aula {
      * @param piano nuovo piano
      */
     public void setPiano(int piano) {
-        throw new UnsupportedOperationException("TODO");
+        this.piano = piano;
     }
 
     /**
@@ -120,15 +129,15 @@ public class Aula {
      * @param capienza nuova capienza, maggiore di zero
      */
     public void setCapienza(int capienza) {
-        throw new UnsupportedOperationException("TODO");
+        this.capienza = capienza;
     }
 
     /**
-     * @brief Restituisce una descrizione breve, usata nei menu a tendina.
+     * @brief Restituisce una descrizione breve, usata per presentare l'elemento all'Amministratore.
      * @return una stringa nel formato "codice - nome"
      */
     @Override
     public String toString() {
-        throw new UnsupportedOperationException("TODO");
+        return codice + " - " + nome;
     }
 }
