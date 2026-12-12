@@ -183,3 +183,37 @@ public final class UiUtil {
         sezione.getChildren().addAll(contenuto);
         return sezione;
     }
+    /**
+     * @brief Crea un modulo a quattro colonne: etichetta, campo, etichetta, campo.
+     * @return la griglia vuota; i campi occupano lo spazio disponibile
+     * @see #aggiungiCampo(GridPane, String, Region, int, int)
+     */
+    public static GridPane creaModulo() {
+        GridPane modulo = new GridPane();
+        modulo.setHgap(12);
+        modulo.setVgap(10);
+        for (int i = 0; i < 4; i++) {
+            ColumnConstraints colonna = new ColumnConstraints();
+            if (i % 2 == 0) {
+                colonna.setMinWidth(130);
+            } else {
+                colonna.setHgrow(Priority.ALWAYS);
+            }
+            modulo.getColumnConstraints().add(colonna);
+        }
+        return modulo;
+    } 
+    /**
+     * @brief Aggiunge a un modulo un campo preceduto dalla sua etichetta.
+     * @param modulo griglia creata con creaModulo()
+     * @param etichetta testo da mostrare davanti al campo
+     * @param campo componente di input, che viene allargato alla colonna
+     * @param coppia 0 per la coppia di sinistra, 1 per quella di destra
+     * @param riga numero di riga, a partire da 0
+     */
+    public static void aggiungiCampo(GridPane modulo, String etichetta, Region campo, int coppia, int riga) {
+        campo.setMaxWidth(Double.MAX_VALUE);
+        modulo.add(new Label(etichetta), 2 * coppia, riga);
+        modulo.add(campo, 2 * coppia + 1, riga);
+    }
+}
