@@ -37,7 +37,9 @@ public final class Validatore {
      * @throws ValidationException se @p valore è minore o uguale a zero
      */
     public static void richiediPositivo(int valore, String nomeCampo) {
-        throw new UnsupportedOperationException("TODO");
+        if (valore <= 0) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" deve essere maggiore di zero. ");
+        }
     }
 
     /**
