@@ -1,13 +1,34 @@
 package com.gruppo18.prenotazioneaule.ui;
 
 import com.gruppo18.prenotazioneaule.exceptions.ValidationException;
+import com.gruppo18.prenotazioneaule.model.Prenotazione;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 /**
- * @brief Funzioni di utilità condivise dai controller.
+ * @brief Funzioni di utilità condivise dai controller e dalle viste.
  *
- * @details Raccoglie la comunicazione dei messaggi all'Amministratore (NF04) e la conversione
- * dei dati inseriti (ore e numeri), per non duplicare codice nei controller.
+ * @details Raccoglie la comunicazione dei messaggi all'Amministratore (NF04), la conversione
+ * dei testi inseriti (ore e numeri), alcuni aiuti per tabelle ed elenchi a scelta e per
+ * l'impaginazione delle viste (titoli, sezioni, moduli), per non duplicare codice nelle classi
+ * dell'interfaccia. L'aspetto grafico è definito nel foglio di stile stile.css, che le viste
+ * richiamano con le classi di stile "sezione", "principale" e "pericolo".
  */
 public final class UiUtil {
 
@@ -16,11 +37,14 @@ public final class UiUtil {
     }
 
     /**
-     * @brief Comunica all'Amministratore un messaggio di errore comprensibile (NF04).
+     * @brief Mostra una finestra con un messaggio di errore comprensibile (NF04).
      * @param messaggio testo da comunicare
      */
     public static void mostraErrore(String messaggio) {
-        throw new UnsupportedOperationException("TODO");
+        Alert alert = new Alert(Alert.AlertType.ERROR, messaggio);
+        alert.setTitle("Errore");
+        alert.setHeaderText(null);
+        alert.showAndWait();
     }
 
     /**
