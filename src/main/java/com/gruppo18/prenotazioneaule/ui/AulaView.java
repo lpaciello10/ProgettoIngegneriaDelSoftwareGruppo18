@@ -10,6 +10,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+
 /**
  * @brief Vista dell'area "Aule" (IU01, IU02).
  *
@@ -49,6 +50,7 @@ public class AulaView extends VBox {
     public final Button btnMostraTutte = new Button("Mostra tutte");
     /** Elenco delle aule. */
     public final TableView<Aula> tabella = new TableView<>();
+
     /** @brief Costruisce la vista disponendo i componenti. */
     public AulaView() {
         super(14);
