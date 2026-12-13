@@ -4,10 +4,7 @@ import com.gruppo18.prenotazioneaule.exceptions.ConflictException;
 import com.gruppo18.prenotazioneaule.exceptions.PersistenceException;
 import com.gruppo18.prenotazioneaule.exceptions.ValidationException;
 import com.gruppo18.prenotazioneaule.model.Docente;
-import com.gruppo18.prenotazioneaule.model.Prenotazione;
 import com.gruppo18.prenotazioneaule.persistence.Archivio;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -30,7 +27,7 @@ public class DocenteService {
      * @param archivio archivio condiviso con gli altri service
      */
     public DocenteService(Archivio archivio) {
-        this.archivio = archivio;
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -45,16 +42,7 @@ public class DocenteService {
      * @post il docente è presente nell'archivio e su file, selezionabile per le prenotazioni
      */
     public Docente registraDocente(String nome, String cognome, String email) {
-        nome = Validatore.richiediTesto(nome, "Nome");
-        cognome = Validatore.richiediTesto(cognome, "Cognome");
-        email = Validatore.richiediTesto(email, "E-mail");
-        if (archivio.trovaDocente(email).isPresent()) {
-            throw new ConflictException("Esiste già un docente con e-mail \"" + email + "\".");
-        }
-        Docente docente = new Docente(nome, cognome, email);
-        archivio.aggiungiDocente(docente);
-        archivio.salva();
-        return docente;
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -74,22 +62,7 @@ public class DocenteService {
      * @post le prenotazioni già associate al docente restano collegate ad esso
      */
     public Docente modificaDocente(Docente docente, String nome, String cognome, String email) {
-        Validatore.richiediPresente(docente, "Docente");
-        nome = Validatore.richiediTesto(nome, "Nome");
-        cognome = Validatore.richiediTesto(cognome, "Cognome");
-        email = Validatore.richiediTesto(email, "E-mail");
-        if (!archivio.getDocenti().contains(docente)) {
-            throw new ValidationException("Il docente selezionato non esiste più nell'archivio.");
-        }
-        Docente altro = archivio.trovaDocente(email).orElse(null);
-        if (altro != null && altro != docente) {
-            throw new ConflictException("L'e-mail \"" + email + "\" è già assegnata a un altro docente.");
-        }
-        docente.setNome(nome);
-        docente.setCognome(cognome);
-        docente.setEmail(email);
-        archivio.salva();
-        return docente;
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -105,19 +78,7 @@ public class DocenteService {
      * @post né il docente né le sue prenotazioni sono più nell'archivio
      */
     public void eliminaDocente(Docente docente) {
-        Validatore.richiediPresente(docente, "Docente");
-        if (!archivio.getDocenti().contains(docente)) {
-            throw new ValidationException("Il docente selezionato non esiste più nell'archivio.");
-        }
-        List<Prenotazione> sue = new ArrayList<>();
-        for (Prenotazione p : archivio.getPrenotazioni()) {
-            if (p.getDocente() == docente) {
-                sue.add(p);
-            }
-        }
-        archivio.rimuoviPrenotazioni(sue);
-        archivio.rimuoviDocente(docente);
-        archivio.salva();
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -125,15 +86,7 @@ public class DocenteService {
      * @return i docenti ordinati alfabeticamente, in una nuova lista
      */
     public List<Docente> getDocenti() {
-        List<Docente> risultato = new ArrayList<>(archivio.getDocenti());
-        Collections.sort(risultato, (a, b) -> {
-            int confronto = a.getCognome().compareToIgnoreCase(b.getCognome());
-            if (confronto != 0) {
-                return confronto;
-            }
-            return a.getNome().compareToIgnoreCase(b.getNome());
-        });
-        return risultato;
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -141,7 +94,7 @@ public class DocenteService {
      * @return il conteggio dei docenti
      */
     public int contaDocenti() {
-        return archivio.getDocenti().size();
+        throw new UnsupportedOperationException("TODO");
     }
 
     /**
@@ -155,16 +108,6 @@ public class DocenteService {
      * @return i docenti corrispondenti, ordinati per cognome e nome
      */
     public List<Docente> cercaDocenti(String testo) {
-        if (testo == null || testo.trim().isEmpty()) {
-            return getDocenti();
-        }
-        String t = testo.trim().toLowerCase();
-        List<Docente> risultato = new ArrayList<>();
-        for (Docente d : getDocenti()) {
-            if (d.getCognome().toLowerCase().contains(t) || d.getEmail().toLowerCase().contains(t)) {
-                risultato.add(d);
-            }
-        }
-        return risultato;
+        throw new UnsupportedOperationException("TODO");
     }
 }
