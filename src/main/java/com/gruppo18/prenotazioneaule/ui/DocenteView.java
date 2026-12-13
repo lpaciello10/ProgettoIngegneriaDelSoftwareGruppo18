@@ -10,6 +10,16 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+
+/**
+ * @brief Vista dell'area "Docenti" (IU03).
+ *
+ * @details Contiene i campi per inserire o modificare i dati di un docente, i comandi, il campo
+ * di ricerca, l'elenco dei docenti e il loro numero totale. Non contiene logica: i componenti
+ * sono pubblici e vengono collegati ai service da DocenteController.
+ */
+public class DocenteView extends VBox {
+
     /** Campo del nome. */
     public final TextField txtNome = new TextField();
     /** Campo del cognome. */
@@ -34,8 +44,7 @@ import javafx.scene.layout.VBox;
     public final Label lblTotale = new Label();
     /** Elenco dei docenti. */
     public final TableView<Docente> tabella = new TableView<>();
-
-    /** @brief Costruisce la vista disponendo i componenti. */
+ /** @brief Costruisce la vista disponendo i componenti. */
     public DocenteView() {
         super(14);
         setPadding(new Insets(18));
@@ -72,3 +81,4 @@ import javafx.scene.layout.VBox;
                 elenco);
     }
 }
+

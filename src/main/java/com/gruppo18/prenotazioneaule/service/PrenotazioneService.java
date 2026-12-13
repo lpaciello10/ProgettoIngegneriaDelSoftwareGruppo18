@@ -10,8 +10,12 @@ import com.gruppo18.prenotazioneaule.model.TipoAttivita;
 import com.gruppo18.prenotazioneaule.persistence.Archivio;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * @brief Logica di business per ricerca disponibilità e gestione delle prenotazioni (UC9-UC16).
@@ -41,7 +45,8 @@ public class PrenotazioneService {
      * @param clock    orologio di riferimento (Clock.systemDefaultZone() nell'applicazione)
      */
     public PrenotazioneService(Archivio archivio, Clock clock) {
-        throw new UnsupportedOperationException("TODO");
+        this.archivio = archivio;
+        this.clock = clock;
     }
 
     /**
@@ -61,7 +66,29 @@ public class PrenotazioneService {
      */
     public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime oraInizio, LocalTime oraFine,
                                            Integer capienzaMinima) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(data, "Data");
+        Validatore.richiediIntervallo(oraInizio, oraFine);
+        if (capienzaMinima != null && capienzaMinima <= 0) {
+            throw new ValidationException("La capienza minima deve essere maggiore di zero.");
+        }
+        List<Aula> libere = new ArrayList<>();
+        for (Aula aula : archivio.getAule()) {
+            if (capienzaMinima != null && aula.getCapienza() < capienzaMinima) {
+                continue;
+            }
+            boolean occupata = false;
+            for (Prenotazione p : archivio.getPrenotazioni()) {
+                if (p.getAula() == aula && p.siSovrappone(data, oraInizio, oraFine)) {
+                    occupata = true;
+                    break;
+                }
+            }
+            if (!occupata) {
+                libere.add(aula);
+            }
+        }
+        Collections.sort(libere, (a, b) -> a.getCodice().compareToIgnoreCase(b.getCodice()));
+        return libere;
     }
 
     /**
@@ -83,7 +110,15 @@ public class PrenotazioneService {
     public Prenotazione registraPrenotazioneSingola(Aula aula, Docente docente, TipoAttivita tipo,
                                                     String denominazione, LocalDate data,
                                                     LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("TODO");
+        denominazione = validaDati(aula, docente, tipo, denominazione, data, oraInizio, oraFine);
+        verificaConflitti(aula, docente, data, oraInizio, oraFine, null);
+        Prenotazione p = new Prenotazione(UUID.randomUUID().toString(), null, aula, docente, tipo,
+                denominazione, data, oraInizio, oraFine);
+        List<Prenotazione> nuove = new ArrayList<>();
+        nuove.add(p);
+        archivio.aggiungiPrenotazioni(nuove);
+        archivio.salva();
+        return p;
     }
 
     /**
@@ -112,7 +147,21 @@ public class PrenotazioneService {
                                                              TipoAttivita tipo, String denominazione,
                                                              LocalDate dataInizio, LocalTime oraInizio,
                                                              LocalTime oraFine, LocalDate dataFineSerie) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(dataFineSerie, "Data fine serie");
+        denominazione = validaDati(aula, docente, tipo, denominazione, dataInizio, oraInizio, oraFine);
+        if (dataFineSerie.isBefore(dataInizio)) {
+            throw new ValidationException("La data finale della serie non può precedere la data di inizio.");
+        }
+        String idSerie = UUID.randomUUID().toString();
+        List<Prenotazione> occorrenze = new ArrayList<>();
+        for (LocalDate giorno = dataInizio; !giorno.isAfter(dataFineSerie); giorno = giorno.plusWeeks(1)) {
+            verificaConflitti(aula, docente, giorno, oraInizio, oraFine, null);
+            occorrenze.add(new Prenotazione(UUID.randomUUID().toString(), idSerie, aula, docente, tipo,
+                    denominazione, giorno, oraInizio, oraFine));
+        }
+        archivio.aggiungiPrenotazioni(occorrenze);
+        archivio.salva();
+        return occorrenze;
     }
 
     /**
@@ -139,7 +188,18 @@ public class PrenotazioneService {
     public Prenotazione modificaPrenotazione(Prenotazione prenotazione, Aula aula, Docente docente,
                                              TipoAttivita tipo, String denominazione, LocalDate data,
                                              LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(prenotazione, "Prenotazione");
+        if (!archivio.getPrenotazioni().contains(prenotazione)) {
+            throw new ValidationException("La prenotazione selezionata non esiste più nell'archivio.");
+        }
+        if (prenotazione.isRicorrente()) {
+            throw new ValidationException("Una prenotazione appartenente a una serie ricorrente non può essere modificata.");
+        }
+        denominazione = validaDati(aula, docente, tipo, denominazione, data, oraInizio, oraFine);
+        verificaConflitti(aula, docente, data, oraInizio, oraFine, prenotazione);
+        prenotazione.aggiorna(aula, docente, tipo, denominazione, data, oraInizio, oraFine);
+        archivio.salva();
+        return prenotazione;
     }
 
     /**
@@ -150,7 +210,17 @@ public class PrenotazioneService {
      * @post l'intervallo orario dell'aula torna disponibile
      */
     public void eliminaPrenotazioneSingola(Prenotazione prenotazione) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(prenotazione, "Prenotazione");
+        if (!archivio.getPrenotazioni().contains(prenotazione)) {
+            throw new ValidationException("La prenotazione selezionata non esiste più nell'archivio.");
+        }
+        if (prenotazione.isRicorrente()) {
+            throw new ValidationException("La prenotazione appartiene a una serie: elimina l'occorrenza o le occorrenze future.");
+        }
+        List<Prenotazione> daRimuovere = new ArrayList<>();
+        daRimuovere.add(prenotazione);
+        archivio.rimuoviPrenotazioni(daRimuovere);
+        archivio.salva();
     }
 
     /**
@@ -161,7 +231,17 @@ public class PrenotazioneService {
      * @post le altre occorrenze della serie restano invariate; l'intervallo dell'aula torna disponibile
      */
     public void eliminaOccorrenza(Prenotazione occorrenza) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(occorrenza, "Occorrenza");
+        if (!archivio.getPrenotazioni().contains(occorrenza)) {
+            throw new ValidationException("L'occorrenza selezionata non esiste più nell'archivio.");
+        }
+        if (!occorrenza.isRicorrente()) {
+            throw new ValidationException("La prenotazione selezionata non appartiene a una serie ricorrente.");
+        }
+        List<Prenotazione> daRimuovere = new ArrayList<>();
+        daRimuovere.add(occorrenza);
+        archivio.rimuoviPrenotazioni(daRimuovere);
+        archivio.salva();
     }
 
     /**
@@ -178,7 +258,26 @@ public class PrenotazioneService {
      * @throws PersistenceException se il salvataggio fallisce
      */
     public int eliminaOccorrenzeFuture(Prenotazione occorrenza) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(occorrenza, "Occorrenza");
+        if (!archivio.getPrenotazioni().contains(occorrenza)) {
+            throw new ValidationException("L'occorrenza selezionata non esiste più nell'archivio.");
+        }
+        if (!occorrenza.isRicorrente()) {
+            throw new ValidationException("La prenotazione selezionata non appartiene a una serie ricorrente.");
+        }
+        LocalDateTime adesso = LocalDateTime.now(clock);
+        List<Prenotazione> future = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (occorrenza.getIdSerie().equals(p.getIdSerie()) && p.isFutura(adesso)) {
+                future.add(p);
+            }
+        }
+        if (future.isEmpty()) {
+            throw new ConflictException("La serie non ha occorrenze future da eliminare: è già interamente svolta.");
+        }
+        archivio.rimuoviPrenotazioni(future);
+        archivio.salva();
+        return future.size();
     }
 
     /**
@@ -190,7 +289,23 @@ public class PrenotazioneService {
      * @return le prenotazioni che soddisfano tutti i filtri indicati; lista vuota se nessuna (UC12 4a)
      */
     public List<Prenotazione> getPrenotazioni(Aula aula, Docente docente, LocalDate data) {
-        throw new UnsupportedOperationException("TODO");
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            boolean corrisponde = (aula == null || p.getAula() == aula)
+                    && (docente == null || p.getDocente() == docente)
+                    && (data == null || p.getData().equals(data));
+            if (corrisponde) {
+                risultato.add(p);
+            }
+        }
+        Collections.sort(risultato, (a, b) -> {
+            int confronto = a.getData().compareTo(b.getData());
+            if (confronto != 0) {
+                return confronto;
+            }
+            return a.getOraInizio().compareTo(b.getOraInizio());
+        });
+        return risultato;
     }
 
     /**
@@ -207,7 +322,19 @@ public class PrenotazioneService {
      */
     private String validaDati(Aula aula, Docente docente, TipoAttivita tipo, String denominazione,
                               LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(aula, "Aula");
+        Validatore.richiediPresente(docente, "Docente");
+        Validatore.richiediPresente(tipo, "Tipo di attività");
+        String den = Validatore.richiediTesto(denominazione, "Denominazione");
+        Validatore.richiediPresente(data, "Data");
+        Validatore.richiediIntervallo(oraInizio, oraFine);
+        if (!archivio.getAule().contains(aula)) {
+            throw new ValidationException("L'aula selezionata non esiste nell'archivio.");
+        }
+        if (!archivio.getDocenti().contains(docente)) {
+            throw new ValidationException("Il docente selezionato non esiste nell'archivio.");
+        }
+        return den;
     }
 
     /**
@@ -222,6 +349,18 @@ public class PrenotazioneService {
      */
     private void verificaConflitti(Aula aula, Docente docente, LocalDate data, LocalTime oraInizio,
                                    LocalTime oraFine, Prenotazione daEscludere) {
-        throw new UnsupportedOperationException("TODO");
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (p == daEscludere || !p.siSovrappone(data, oraInizio, oraFine)) {
+                continue;
+            }
+            String fascia = " il " + data + " (" + p.getOraInizio() + "-" + p.getOraFine() + ").";
+            if (p.getAula() == aula) {
+                throw new ConflictException("L'aula \"" + aula.getCodice() + "\" è già prenotata" + fascia);
+            }
+            if (p.getDocente() == docente) {
+                throw new ConflictException("Il docente " + docente.getCognome() + " " + docente.getNome()
+                        + " è già responsabile di un'altra prenotazione" + fascia);
+            }
+        }
     }
 }

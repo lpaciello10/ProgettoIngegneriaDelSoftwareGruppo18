@@ -9,7 +9,11 @@ import com.gruppo18.prenotazioneaule.model.Prenotazione;
 import com.gruppo18.prenotazioneaule.persistence.Archivio;
 import com.gruppo18.prenotazioneaule.persistence.FileManager;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -32,7 +36,8 @@ public class ProgrammaService {
      * @param fileManager gestore dei file usato per esportare il programma
      */
     public ProgrammaService(Archivio archivio, FileManager fileManager) {
-        throw new UnsupportedOperationException("TODO");
+        this.archivio = archivio;
+        this.fileManager = fileManager;
     }
 
     /**
@@ -45,7 +50,16 @@ public class ProgrammaService {
      * @throws ValidationException se un parametro è null
      */
     public List<Prenotazione> getProgrammaAula(Aula aula, LocalDate giorno, PeriodoProgramma periodo) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(aula, "Aula");
+        Validatore.richiediPresente(giorno, "Giorno");
+        Validatore.richiediPresente(periodo, "Periodo");
+        List<Prenotazione> dellAula = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (p.getAula() == aula) {
+                dellAula.add(p);
+            }
+        }
+        return filtraPerPeriodo(dellAula, giorno, periodo);
     }
 
     /**
@@ -58,7 +72,16 @@ public class ProgrammaService {
      * @throws ValidationException se un parametro è null
      */
     public List<Prenotazione> getProgrammaDocente(Docente docente, LocalDate giorno, PeriodoProgramma periodo) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(docente, "Docente");
+        Validatore.richiediPresente(giorno, "Giorno");
+        Validatore.richiediPresente(periodo, "Periodo");
+        List<Prenotazione> deiDocente = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (p.getDocente() == docente) {
+                deiDocente.add(p);
+            }
+        }
+        return filtraPerPeriodo(deiDocente, giorno, periodo);
     }
 
     /**
@@ -69,7 +92,7 @@ public class ProgrammaService {
      * @throws PersistenceException se l'esportazione fallisce (UC17 4a); l'archivio resta integro
      */
     public void esportaProgramma(String titolo, List<Prenotazione> programma, Path file) {
-        throw new UnsupportedOperationException("TODO");
+        fileManager.esportaProgramma(file, titolo, programma);
     }
 
     /**
@@ -81,6 +104,25 @@ public class ProgrammaService {
      */
     private List<Prenotazione> filtraPerPeriodo(List<Prenotazione> prenotazioni, LocalDate giorno,
                                                 PeriodoProgramma periodo) {
-        throw new UnsupportedOperationException("TODO");
+        LocalDate primo = giorno;
+        LocalDate ultimo = giorno;
+        if (periodo == PeriodoProgramma.SETTIMANALE) {
+            primo = giorno.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            ultimo = primo.plusDays(6);
+        }
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione p : prenotazioni) {
+            if (!p.getData().isBefore(primo) && !p.getData().isAfter(ultimo)) {
+                risultato.add(p);
+            }
+        }
+        Collections.sort(risultato, (a, b) -> {
+            int confronto = a.getData().compareTo(b.getData());
+            if (confronto != 0) {
+                return confronto;
+            }
+            return a.getOraInizio().compareTo(b.getOraInizio());
+        });
+        return risultato;
     }
 }
