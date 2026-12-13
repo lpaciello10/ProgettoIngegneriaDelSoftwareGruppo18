@@ -4,7 +4,10 @@ import com.gruppo18.prenotazioneaule.exceptions.ConflictException;
 import com.gruppo18.prenotazioneaule.exceptions.PersistenceException;
 import com.gruppo18.prenotazioneaule.exceptions.ValidationException;
 import com.gruppo18.prenotazioneaule.model.Aula;
+import com.gruppo18.prenotazioneaule.model.Prenotazione;
 import com.gruppo18.prenotazioneaule.persistence.Archivio;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -27,7 +30,7 @@ public class AulaService {
      * @param archivio archivio condiviso con gli altri service
      */
     public AulaService(Archivio archivio) {
-        throw new UnsupportedOperationException("TODO");
+        this.archivio = archivio;
     }
 
     /**
@@ -48,7 +51,17 @@ public class AulaService {
      * @post l'aula è presente nell'archivio e su file
      */
     public Aula registraAula(String codice, String nome, String edificio, int piano, int capienza) {
-        throw new UnsupportedOperationException("TODO");
+        codice = Validatore.richiediTesto(codice, "Codice");
+        nome = Validatore.richiediTesto(nome, "Nome");
+        edificio = Validatore.richiediTesto(edificio, "Edificio");
+        Validatore.richiediPositivo(capienza, "Capienza");
+        if (archivio.trovaAula(codice).isPresent()) {
+            throw new ConflictException("Esiste già un'aula con codice \"" + codice + "\".");
+        }
+        Aula aula = new Aula(codice, nome, edificio, piano, capienza);
+        archivio.aggiungiAula(aula);
+        archivio.salva();
+        return aula;
     }
 
     /**
@@ -71,7 +84,25 @@ public class AulaService {
      */
     public Aula modificaAula(Aula aula, String codice, String nome, String edificio,
                              int piano, int capienza) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(aula, "Aula");
+        codice = Validatore.richiediTesto(codice, "Codice");
+        nome = Validatore.richiediTesto(nome, "Nome");
+        edificio = Validatore.richiediTesto(edificio, "Edificio");
+        Validatore.richiediPositivo(capienza, "Capienza");
+        if (!archivio.getAule().contains(aula)) {
+            throw new ValidationException("L'aula selezionata non esiste più nell'archivio.");
+        }
+        Aula altra = archivio.trovaAula(codice).orElse(null);
+        if (altra != null && altra != aula) {
+            throw new ConflictException("Il codice \"" + codice + "\" è già assegnato a un'altra aula.");
+        }
+        aula.setCodice(codice);
+        aula.setNome(nome);
+        aula.setEdificio(edificio);
+        aula.setPiano(piano);
+        aula.setCapienza(capienza);
+        archivio.salva();
+        return aula;
     }
 
     /**
@@ -86,7 +117,18 @@ public class AulaService {
      * @throws PersistenceException se il salvataggio fallisce
      */
     public void eliminaAula(Aula aula) {
-        throw new UnsupportedOperationException("TODO");
+        Validatore.richiediPresente(aula, "Aula");
+        if (!archivio.getAule().contains(aula)) {
+            throw new ValidationException("L'aula selezionata non esiste più nell'archivio.");
+        }
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (p.getAula() == aula) {
+                throw new ConflictException("L'aula \"" + aula.getCodice()
+                        + "\" ha prenotazioni associate e non può essere eliminata.");
+            }
+        }
+        archivio.rimuoviAula(aula);
+        archivio.salva();
     }
 
     /**
@@ -94,7 +136,9 @@ public class AulaService {
      * @return le aule ordinate per codice, in una nuova lista
      */
     public List<Aula> getAule() {
-        throw new UnsupportedOperationException("TODO");
+        List<Aula> risultato = new ArrayList<>(archivio.getAule());
+        Collections.sort(risultato, (a, b) -> a.getCodice().compareToIgnoreCase(b.getCodice()));
+        return risultato;
     }
 
     /**
@@ -110,6 +154,17 @@ public class AulaService {
      * @return le aule che soddisfano tutti i criteri indicati, ordinate per codice
      */
     public List<Aula> cercaAule(String nome, String codice, Integer capienzaMinima) {
-        throw new UnsupportedOperationException("TODO");
+        String n = (nome == null) ? "" : nome.trim().toLowerCase();
+        String c = (codice == null) ? "" : codice.trim().toLowerCase();
+        List<Aula> risultato = new ArrayList<>();
+        for (Aula a : getAule()) {
+            boolean corrisponde = a.getNome().toLowerCase().contains(n)
+                    && a.getCodice().toLowerCase().contains(c)
+                    && (capienzaMinima == null || a.getCapienza() >= capienzaMinima);
+            if (corrisponde) {
+                risultato.add(a);
+            }
+        }
+        return risultato;
     }
 }
