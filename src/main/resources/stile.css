@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Foglio di stile dell'applicazione "Prenotazione aule universitarie".
+   Caricato da MainApp. Le classi di stile (barra-laterale, voce-menu, intestazione,
+   vista, titolo, sezione, sezione-titolo, nota, sottotitolo, principale, pericolo)
+   sono assegnate da MainApp e dalle viste del package ui con getStyleClass().add(...).
+   Se questo file manca l'applicazione funziona lo stesso, con l'aspetto standard.
+   ========================================================================== */
+
+/* Sfondo e carattere di base */
+.root {
+    -fx-font-size: 13px;
+    -fx-base: #e8edf3;
+}
+
+.vista {
+    -fx-background-color: #f3f5f8;
+}
+
+/* Titolo di ogni scheda */
+.titolo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f4e79;
+}
+
+/* Riquadri bianchi che raggruppano i comandi */
+.sezione {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d5dae1;
+    -fx-border-radius: 8;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 6, 0, 0, 1);
+}
+
+.sezione-titolo {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f3b4a;
+}
+
+.nota {
+    -fx-text-fill: #5b6675;
+    -fx-font-style: italic;
+}
+
+.sottotitolo {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f4e79;
+}
+
+/* Pulsanti */
+.button {
+    -fx-background-radius: 6;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.button.principale {
+    -fx-background-color: #1f6fb2;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button.principale:hover {
+    -fx-background-color: #185a92;
+}
+
+.button.pericolo {
+    -fx-background-color: #f8e1e1;
+    -fx-text-fill: #9b1c1c;
+}
+
+.button.pericolo:hover {
+    -fx-background-color: #f1c9c9;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Campi di inserimento */
+.text-field, .combo-box, .date-picker {
+    -fx-background-radius: 6;
+}
+
+.text-field:focused {
+    -fx-border-color: #1f6fb2;
+    -fx-border-radius: 6;
+}
+
+/* Tabelle */
+.table-view .column-header-background {
+    -fx-background-color: #e3e9f1;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f3b4a;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: #cfe3f6;
+}
+
+.table-view .table-row-cell:selected .text {
+    -fx-fill: #0f2f4d;
+}
+
+/* Schede */
+.tab-pane .tab-label {
+    -fx-font-size: 14px;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-font-weight: bold;
+}
+
+/* Barra laterale con il menu delle sezioni */
+.barra-laterale {
+    -fx-background-color: #14213d;
+    -fx-padding: 22 14 18 14;
+}
+
+.barra-titolo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-padding: 0 0 0 6;
+}
+
+.barra-sottotitolo {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9fb0cc;
+    -fx-padding: 0 0 18 6;
+}
+
+.barra-nota {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9fb0cc;
+    -fx-padding: 0 0 0 6;
+}
+
+.button.voce-menu {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: #d6deee;
+    -fx-font-size: 14px;
+    -fx-padding: 11 16 11 16;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.button.voce-menu:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+}
+
+.button.voce-menu.attiva {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* Intestazione bianca sopra la vista della sezione */
+.intestazione {
+    -fx-background-color: white;
+    -fx-border-color: #dde2ea;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 26 14 26;
+}
