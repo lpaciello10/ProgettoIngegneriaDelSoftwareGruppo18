@@ -145,7 +145,7 @@ public class PrenotazioneTest {
     }
 
     @Test
-    public void isFuturaEFalsaSeInizioPrimaDiAdesso() {
+    public void isFuturaEFalsaSeInizioPrimaDsiAdesso() {
         assertFalse(p.isFutura(LocalDateTime.of(2026, 12, 14, 10, 1)));
         assertFalse(p.isFutura(LocalDateTime.of(2027, 1, 1, 0, 0)));
     }
