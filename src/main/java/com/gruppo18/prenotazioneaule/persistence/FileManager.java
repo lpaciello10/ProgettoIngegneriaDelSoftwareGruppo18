@@ -61,7 +61,10 @@ public class FileManager {
         if (!file.exists()) {
             return new DatiArchivio(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         }
-        try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(new FileInputStream(file)))) {
+        // il FileInputStream è una risorsa a sé: se l'intestazione del file non è valida il
+        // costruttore di ObjectInputStream lancia un'eccezione e il file va chiuso comunque
+        try (FileInputStream flusso = new FileInputStream(file);
+             ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(flusso))) {
             return (DatiArchivio) in.readObject();
         } catch (IOException | ClassNotFoundException | ClassCastException ex) {
             throw new PersistenceException("Impossibile leggere il file " + NOME_FILE
@@ -78,8 +81,8 @@ public class FileManager {
         File temporaneo = cartella.resolve(NOME_FILE + ".tmp").toFile();
         try {
             Files.createDirectories(cartella);
-            try (ObjectOutputStream out = new ObjectOutputStream(
-                    new BufferedOutputStream(new FileOutputStream(temporaneo)))) {
+            try (FileOutputStream flusso = new FileOutputStream(temporaneo);
+                 ObjectOutputStream out = new ObjectOutputStream(new BufferedOutputStream(flusso))) {
                 out.writeObject(dati);
             }
             Files.move(temporaneo.toPath(), cartella.resolve(NOME_FILE), StandardCopyOption.REPLACE_EXISTING);
