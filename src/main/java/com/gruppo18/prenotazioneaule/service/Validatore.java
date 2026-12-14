@@ -25,7 +25,7 @@ public final class Validatore {
      */
     public static String richiediTesto(String valore, String nomeCampo) {
         if (valore == null || valore.trim().isEmpty()) {
-            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio. ");
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio.");
         }
         return valore.trim();
     }
@@ -38,7 +38,7 @@ public final class Validatore {
      */
     public static void richiediPositivo(int valore, String nomeCampo) {
         if (valore <= 0) {
-            throw new ValidationException("Il campo \"" + nomeCampo + "\" deve essere maggiore di zero. ");
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" deve essere maggiore di zero.");
         }
     }
 
@@ -50,7 +50,7 @@ public final class Validatore {
      */
     public static void richiediPresente(Object valore, String nomeCampo) {
         if (valore == null) {
-            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio. ");
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio.");
         }
     }
 
@@ -63,7 +63,7 @@ public final class Validatore {
     public static void richiediIntervallo(LocalTime inizio, LocalTime fine) {
         richiediPresente(inizio, "Ora di inizio");
         richiediPresente(fine, "Ora di fine");
-        if(inizio.isBefore(fine)) {
+        if (!inizio.isBefore(fine)) {
             throw new ValidationException("L'ora di inizio deve precedere l'ora di fine.");
         }
     }
