@@ -47,7 +47,7 @@ public class DocenteService {
     public Docente registraDocente(String nome, String cognome, String email) {
         nome = Validatore.richiediTesto(nome, "Nome");
         cognome = Validatore.richiediTesto(cognome, "Cognome");
-        email = Validatore.richiediTesto(email, "E-mail");
+        email = Validatore.richiediEmail(email, "E-mail");
         if (archivio.trovaDocente(email).isPresent()) {
             throw new ConflictException("Esiste già un docente con e-mail \"" + email + "\".");
         }
@@ -77,7 +77,7 @@ public class DocenteService {
         Validatore.richiediPresente(docente, "Docente");
         nome = Validatore.richiediTesto(nome, "Nome");
         cognome = Validatore.richiediTesto(cognome, "Cognome");
-        email = Validatore.richiediTesto(email, "E-mail");
+        email = Validatore.richiediEmail(email, "E-mail");
         if (!archivio.getDocenti().contains(docente)) {
             throw new ValidationException("Il docente selezionato non esiste più nell'archivio.");
         }
