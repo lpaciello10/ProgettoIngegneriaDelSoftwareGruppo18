@@ -114,4 +114,25 @@ public class ValidatoreTest {
             Validatore.richiediIntervallo(LocalTime.of(9, 0), null);
         });
     }
+
+    @Test
+    public void richiediEmailAccettaFormatiValidiERimuoveGliSpazi() {
+        assertEquals("mario.rossi@unisa.it", Validatore.richiediEmail("  mario.rossi@unisa.it ", "E-mail"));
+        assertEquals("m.rossi2@dieti.unina.it", Validatore.richiediEmail("m.rossi2@dieti.unina.it", "E-mail"));
+    }
+
+    @Test
+    public void richiediEmailRifiutaFormatiNonValidi() {
+        String[] errate = {"mario.rossi", "mario@", "@unisa.it", "mario@unisa", "mario rossi@unisa.it", "mario@@unisa.it", "mario@unisa."};
+        for (String email : errate) {
+            ValidationException ex = assertThrows(ValidationException.class, () -> Validatore.richiediEmail(email, "E-mail"));
+            assertTrue(ex.getMessage().contains("E-mail"));
+        }
+    }
+
+    @Test
+    public void richiediEmailRifiutaVuotaONull() {
+        assertThrows(ValidationException.class, () -> Validatore.richiediEmail(null, "E-mail"));
+        assertThrows(ValidationException.class, () -> Validatore.richiediEmail("   ", "E-mail"));
+    }
 }
