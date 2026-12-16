@@ -2,6 +2,7 @@ package com.gruppo18.prenotazioneaule.service;
 
 import com.gruppo18.prenotazioneaule.exceptions.ValidationException;
 import java.time.LocalTime;
+import java.util.regex.Pattern;
 
 /**
  * @brief Controlli di validazione dei dati condivisi dai service (VC07).
@@ -11,6 +12,10 @@ import java.time.LocalTime;
  * il campo da correggere.
  */
 public final class Validatore {
+
+    /** Formato minimo di un indirizzo e-mail: parte locale, chiocciola, dominio con almeno un punto. */
+    private static final Pattern FORMATO_EMAIL =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$");
 
     /** Classe di utilità: non istanziabile. */
     private Validatore() {
@@ -28,6 +33,21 @@ public final class Validatore {
             throw new ValidationException("Il campo \"" + nomeCampo + "\" è obbligatorio.");
         }
         return valore.trim();
+    }
+
+    /**
+     * @brief Controlla che un'e-mail sia presente e abbia un formato valido (per esempio nome@unisa.it).
+     * @param valore    e-mail da controllare
+     * @param nomeCampo nome del campo, usato nel messaggio d'errore
+     * @return l'e-mail senza spazi iniziali e finali
+     * @throws ValidationException se l'e-mail è vuota oppure non ha un formato valido
+     */
+    public static String richiediEmail(String valore, String nomeCampo) {
+        String email = richiediTesto(valore, nomeCampo);
+        if (!FORMATO_EMAIL.matcher(email).matches()) {
+            throw new ValidationException("Il campo \"" + nomeCampo + "\" non contiene un'e-mail valida (esempio: nome@unisa.it).");
+        }
+        return email;
     }
 
     /**
