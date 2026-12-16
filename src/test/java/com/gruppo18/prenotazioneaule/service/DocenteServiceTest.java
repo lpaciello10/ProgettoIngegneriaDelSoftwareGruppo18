@@ -69,6 +69,21 @@ public class DocenteServiceTest extends ServiceTestBase {
     }
 
     @Test
+    public void registraDocenteRifiutaEmailConFormatoNonValido() {
+        assertThrows(ValidationException.class, () -> {
+            service.registraDocente("Mario", "Rossi", "mario.rossi");
+        });
+    }
+
+    @Test
+    public void modificaDocenteRifiutaEmailConFormatoNonValido() {
+        Docente d = service.registraDocente("Mario", "Rossi", "mario.rossi@unisa.it");
+        assertThrows(ValidationException.class, () -> {
+            service.modificaDocente(d, "Mario", "Rossi", "mario.rossi@");
+        });
+    }
+
+    @Test
     public void registraDocenteRifiutaEmailMancante() {
         assertThrows(ValidationException.class, () -> {
             service.registraDocente("Mario", "Rossi", null);
